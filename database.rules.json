@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "peers": {
+          "$peer": {
+            ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+          }
+        },
+        "m": {
+          "$topic": {
+            ".indexOn": ["t"],
+            "$msg": {
+              ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+            }
+          }
+        }
+      }
+    }
+  }
+}

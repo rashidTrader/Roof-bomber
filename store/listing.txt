@@ -1,0 +1,36 @@
+ROOF BOMBER — store listing (Play Store / Steam / itch.io)
+==========================================================
+
+App name: Roof Bomber
+Short description (Play, max 80 chars):
+  Stuck on a rooftop, no toilet, broken lift — drop it on the traffic below!
+
+Full description (English):
+  A man is stuck on a rooftop. The lift is broken and there is no toilet.
+  Aim, drop, and hit the cars, buses and super cars in the street below.
+  - Endless mode, levels and a funny story with voices (Hindi + English)
+  - Power-ups on super cars: Magnet, Double Score, Giant Poop
+  - Skill tree, shop upgrades, crates, keys and Rebirth stars
+  - Wanted stars, police, armoured cars, a helicopter and the army
+  - Customise your character, profile and outfit
+  Cartoon comedy. No real violence.
+
+Full description (Hindi):
+  Ek aadmi chhat par phans gaya hai. Lift kharab hai aur toilet nahi hai.
+  Neeche ki gaadiyon par nishana lagao aur score banao!
+  Endless mode, level, kahani (awaaz ke saath), power-up, tree, shop,
+  crate, chaabi, rebirth, police, helicopter aur army.
+
+Category: Game > Casual (Play) / Casual, Action (Steam)
+Content rating questionnaire: cartoon comedy, crude humour, no blood,
+  no real-money gambling (crates are bought only with in-game coins/keys).
+Privacy policy: required by Play Store — host a simple page (e.g. GitHub Pages)
+  saying the game stores progress on the device; if you turn on Firebase online
+  mode, say it stores your Google name, player ID, scores and chat messages.
+
+Files in this kit:
+  RoofBomber-release.aab   -> Play Console upload (needs your own upload key, see README)
+  RoofBomber.apk           -> install directly on a phone for testing
+  RoofBomber-Windows.zip   -> Windows desktop build (Steamworks / itch.io upload)
+  RoofBomber-web.zip       -> web version (any HTTPS hosting / itch.io HTML5)
+  icon-512.png, feature-graphic-1024x500.png -> store images

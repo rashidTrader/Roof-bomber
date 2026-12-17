@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+def env = System.getenv()
+def ksFile = env['RB_KEYSTORE_FILE']
+
+android {
+    namespace 'com.rashidtrader.roofbomber'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rashidtrader.roofbomber'
+        minSdk 24
+        targetSdk 35
+        versionCode((env['GITHUB_RUN_NUMBER'] ?: '1') as int)
+        versionName "1.0.${env['GITHUB_RUN_NUMBER'] ?: '1'}"
+    }
+
+    signingConfigs {
+        if (ksFile && new File(ksFile).exists()) {
+            upload {
+                storeFile file(ksFile)
+                storePassword env['RB_KEYSTORE_PASSWORD']
+                keyAlias env['RB_KEY_ALIAS']
+                keyPassword env['RB_KEY_PASSWORD']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile && new File(ksFile).exists()) signingConfig signingConfigs.upload
+            else signingConfig signingConfigs.debug   // test-only fallback: Play Store needs your own upload key
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+
+// Copy the web game (../../web) into the app's assets on every build
+tasks.register('copyWeb', Copy) {
+    from "${rootDir}/../web"
+    into "${projectDir}/src/main/assets/www"
+    exclude 'sw.js', 'thumb.jpg'
+}
+preBuild.dependsOn copyWeb
