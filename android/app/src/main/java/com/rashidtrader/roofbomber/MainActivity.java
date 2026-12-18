@@ -8,6 +8,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.os.CancellationSignal;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -15,7 +17,20 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
 import androidx.webkit.WebViewAssetLoader;
+
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import org.json.JSONObject;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -48,6 +63,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
 
+        web.addJavascriptInterface(new NativeBridge(), "RBNative");
         web.setBackgroundColor(0xFF1A1030);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -80,6 +96,38 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
+    }
+
+    /** Called from the game: RBNative.googleSignIn(webClientId). Answers via window.__rbNativeLogin(ok, tokenOrError). */
+    private class NativeBridge {
+        @JavascriptInterface
+        public void googleSignIn(final String webClientId) {
+            runOnUiThread(() -> {
+                GetSignInWithGoogleOption opt = new GetSignInWithGoogleOption.Builder(webClientId).build();
+                GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+                CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, req,
+                        new CancellationSignal(), Executors.newSingleThreadExecutor(),
+                        new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                            @Override public void onResult(GetCredentialResponse r) {
+                                Credential c = r.getCredential();
+                                if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                                    try {
+                                        String tok = GoogleIdTokenCredential.createFrom(c.getData()).getIdToken();
+                                        answer(true, tok);
+                                    } catch (Exception e) { answer(false, "bad credential"); }
+                                } else answer(false, "unexpected credential");
+                            }
+                            @Override public void onError(GetCredentialException e) {
+                                answer(false, e.getClass().getSimpleName() + ": " + e.getMessage());
+                            }
+                        });
+            });
+        }
+    }
+
+    private void answer(boolean ok, String v) {
+        final String js = "window.__rbNativeLogin&&window.__rbNativeLogin(" + ok + "," + JSONObject.quote(v) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }

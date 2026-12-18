@@ -18,6 +18,14 @@
       var tapped=!navigator.userActivation||navigator.userActivation.isActive;
       if(!tapped)return null; // never open the Google window without a tap
       var p=new firebase.auth.GoogleAuthProvider();
+      if(window.RBNative){if(!/apps\.googleusercontent\.com$/.test(window.RB_CFG.googleWebClientId||''))return null; // inside the Android app: Google's own account picker
+        return new Promise(function(res){
+          window.__rbNativeLogin=function(ok,v){window.__rbNativeLogin=null;
+            if(!ok){console.warn('Google sign-in:',v);try{window.RB_LOGIN_ERR&&window.RB_LOGIN_ERR(v)}catch(e){}return res(null)}
+            auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(v)).then(function(r){res(r.user)},function(e){console.warn(e);res(null)})};
+          window.RBNative.googleSignIn(window.RB_CFG.googleWebClientId);
+        });
+      }
       return auth.signInWithPopup(p).then(function(r){return r.user}).catch(function(e){
         if(e&&/popup|environment|operation-not-supported/.test(e.code||'')){auth.signInWithRedirect(p);return null}
         return null});

@@ -7,4 +7,5 @@ desktop/node_modules/
 desktop/dist/
 desktop/web/
 *.jks
+!android/test-signing.jks
 *.keystore

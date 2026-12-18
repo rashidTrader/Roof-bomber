@@ -16,6 +16,14 @@ android {
     }
 
     signingConfigs {
+        // Test key kept in the repo so the Google sign-in fingerprint (SHA-1) never changes.
+        // For TESTING ONLY - the Play Store build uses your own upload key (secrets).
+        test {
+            storeFile file("${rootDir}/test-signing.jks")
+            storePassword 'roofbomber-test'
+            keyAlias 'roofbomber-test'
+            keyPassword 'roofbomber-test'
+        }
         if (ksFile && new File(ksFile).exists()) {
             upload {
                 storeFile file(ksFile)
@@ -30,7 +38,10 @@ android {
         release {
             minifyEnabled false
             if (ksFile && new File(ksFile).exists()) signingConfig signingConfigs.upload
-            else signingConfig signingConfigs.debug   // test-only fallback: Play Store needs your own upload key
+            else signingConfig signingConfigs.test   // test-only fallback: Play Store needs your own upload key
+        }
+        debug {
+            signingConfig signingConfigs.test
         }
     }
     compileOptions {
@@ -41,6 +52,9 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 }
 
 // Copy the web game (../../web) into the app's assets on every build
