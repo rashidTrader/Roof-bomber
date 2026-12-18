@@ -6,7 +6,7 @@ window.RB_CFG={
   firebase:{
     apiKey:"AIzaSyBjWpAPK0y_4cS6P9RQMFH7qfAT4lDfRt8",
     authDomain:"roof-bomber.firebaseapp.com",
-    databaseURL:"PASTE_DATABASE_URL",
+    databaseURL:"https://roof-bomber-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId:"roof-bomber",
     storageBucket:"roof-bomber.firebasestorage.app",
     messagingSenderId:"756788744840",
