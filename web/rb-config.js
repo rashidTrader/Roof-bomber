@@ -4,7 +4,7 @@
 window.RB_CFG={
   noBots:true,
   // Firebase > Authentication > Sign-in method > Google > Web SDK configuration > Web client ID
-  googleWebClientId:"PASTE_WEB_CLIENT_ID",
+  googleWebClientId:"756788744840-21fj8234rp27v6j1u0cbsc15mgr2fpll.apps.googleusercontent.com",
   firebase:{
     apiKey:"AIzaSyBjWpAPK0y_4cS6P9RQMFH7qfAT4lDfRt8",
     authDomain:"roof-bomber.firebaseapp.com",
