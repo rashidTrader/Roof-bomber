@@ -2,6 +2,13 @@ package com.rashidtrader.roofbomber;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.SharedPreferences;
+import android.util.Log;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -41,6 +48,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        installCrashCatcher();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
         setContentView(web);
@@ -82,6 +90,42 @@ public class MainActivity extends Activity {
         });
 
         if (b != null) web.restoreState(b); else web.loadUrl(START);
+        showLastCrash();
+    }
+
+    private static String trace(Throwable t) { StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w)); return w.toString(); }
+
+    private void installCrashCatcher() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        final SharedPreferences sp = getSharedPreferences("crash", MODE_PRIVATE);
+        Thread.setDefaultUncaughtExceptionHandler((th, e) -> {
+            try { sp.edit().putString("last", trace(e)).commit(); } catch (Throwable ignored) {}
+            if (prev != null) prev.uncaughtException(th, e);
+        });
+    }
+
+    private void showLastCrash() {
+        final SharedPreferences sp = getSharedPreferences("crash", MODE_PRIVATE);
+        final String last = sp.getString("last", null);
+        if (last == null) return;
+        sp.edit().remove("last").apply();
+        showError("Roof Bomber crashed last time", last);
+    }
+
+    private void showError(String title, final String text) {
+        runOnUiThread(() -> {
+            try {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(title)
+                        .setMessage(text.length() > 3000 ? text.substring(0, 3000) : text)
+                        .setPositiveButton("Copy", (d, w) -> {
+                            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("error", text));
+                        })
+                        .setNegativeButton("OK", null)
+                        .show();
+            } catch (Throwable ignored) {}
+        });
     }
 
     private void hideBars() {
@@ -102,7 +146,7 @@ public class MainActivity extends Activity {
     private class NativeBridge {
         @JavascriptInterface
         public void googleSignIn(final String webClientId) {
-            runOnUiThread(() -> {
+            runOnUiThread(() -> { try {
                 GetSignInWithGoogleOption opt = new GetSignInWithGoogleOption.Builder(webClientId).build();
                 GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
                 CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, req,
@@ -118,10 +162,16 @@ public class MainActivity extends Activity {
                                 } else answer(false, "unexpected credential");
                             }
                             @Override public void onError(GetCredentialException e) {
-                                answer(false, e.getClass().getSimpleName() + ": " + e.getMessage());
+                                String m = e.getClass().getSimpleName() + ": " + e.getMessage();
+                                if (!(e instanceof androidx.credentials.exceptions.GetCredentialCancellationException)) showError("Google sign-in error", m);
+                                answer(false, m);
                             }
                         });
-            });
+            } catch (Throwable t) {
+                Log.e("RoofBomber", "sign-in", t);
+                showError("Google sign-in error", trace(t));
+                answer(false, t.toString());
+            } });
         }
     }
 
