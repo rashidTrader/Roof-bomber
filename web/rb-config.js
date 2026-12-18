@@ -1,15 +1,16 @@
 // ===== Roof Bomber – settings =====
-// 1) Firebase console > Project settings > "Your apps" > Web app (</>) > copy the firebaseConfig values here.
-// 2) noBots:true = only real players (no bots).
+// noBots:true = only real players (no bots).
+// databaseURL: copy it from Firebase > Realtime Database (top of the Data tab).
 window.RB_CFG={
   noBots:true,
   firebase:{
-    apiKey:"PASTE_HERE",
-    authDomain:"PASTE_HERE.firebaseapp.com",
-    databaseURL:"https://PASTE_HERE-default-rtdb.firebaseio.com",
-    projectId:"PASTE_HERE",
-    storageBucket:"PASTE_HERE.appspot.com",
-    messagingSenderId:"PASTE_HERE",
-    appId:"PASTE_HERE"
+    apiKey:"AIzaSyBjWpAPK0y_4cS6P9RQMFH7qfAT4lDfRt8",
+    authDomain:"roof-bomber.firebaseapp.com",
+    databaseURL:"PASTE_DATABASE_URL",
+    projectId:"roof-bomber",
+    storageBucket:"roof-bomber.firebasestorage.app",
+    messagingSenderId:"756788744840",
+    appId:"1:756788744840:web:c3a828a5fbbaf51b35453d",
+    measurementId:"G-GHZSQH8F1P"
   }
 };
